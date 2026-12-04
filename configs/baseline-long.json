@@ -1,0 +1,9 @@
+{
+  "base": "task-long.json",
+  "tools": {
+    "mode": "all"
+  },
+  "context": {
+    "compaction": false
+  }
+}

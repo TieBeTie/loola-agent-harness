@@ -14,8 +14,8 @@ class ContextOverflow(Exception):
     """The server refused the request because the prompt does not fit the window."""
 
 
-def _assemble(lines) -> tuple[dict, dict | None, float | None, float]:
-    start, ttft, usage = time.perf_counter(), None, None
+def _assemble(lines, start: float) -> tuple[dict, dict | None, float | None, float]:
+    ttft, usage = None, None
     content, calls = [], {}
     for raw in lines:
         if not raw or not raw.startswith(b"data:"):
@@ -64,7 +64,7 @@ def chat(llm: dict, messages: list[dict], tools: list[dict] | None, *, stream: b
             raise ContextOverflow(r.text[:500])
         r.raise_for_status()
         if stream:
-            message, usage, ttft, _ = _assemble(r.iter_lines())
+            message, usage, ttft, _ = _assemble(r.iter_lines(), start)
             return message, usage, ttft
         data = r.json()
         if "choices" not in data:  # some gateways return 200 with an error body

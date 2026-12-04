@@ -223,4 +223,7 @@ if __name__ == "__main__":
     task = " ".join(args.task) or run.get("task", "")
     if not task.strip():
         parser.error("no task: pass it as an argument or set run.task in the config")
+    if run.get("setup"):
+        import subprocess
+        subprocess.run(run["setup"], shell=True, check=True)
     Harness(cfg).run(task, args.check or run.get("check"))

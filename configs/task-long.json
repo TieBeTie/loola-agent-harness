@@ -1,0 +1,8 @@
+{
+  "base": "../config.json",
+  "run": {
+    "setup": "python bench/make_long_task.py bench/long",
+    "task": "The project in bench/long is an inventory package with failing tests. 1) First run `python bench/long/start.py` once: it prints the build tag of every module and deletes itself, so remember the tags. 2) Make all tests pass (`cd bench/long && python -m pytest -q`); fix the code in bench/long/inventory, never the tests. 3) Finally write bench/long/REPORT.md with one line per module: `<module>: <build tag>`.",
+    "check": "python bench/check_long_task.py bench/long"
+  }
+}

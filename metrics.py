@@ -10,7 +10,7 @@ The loop reports events to one `RunMetrics` per run:
 `finish` runs the external check, writes the JSON log and returns the summary;
 `aggregate` combines several runs into success rate, pass^k and cost per success.
 """
-import json, os, subprocess, time
+import json, os, re, subprocess, time
 from collections import Counter
 from dataclasses import dataclass, field, asdict
 
@@ -134,7 +134,11 @@ class RunMetrics:
     def finish(self, check: str | None, log_dir: str = "logs") -> dict:
         success = None
         if check:
-            success = int(subprocess.run(check, shell=True).returncode == 0)
+            r = subprocess.run(check, shell=True, capture_output=True, text=True)
+            print(r.stdout + r.stderr)
+            success = int(r.returncode == 0)
+            if found := re.search(r"RECALL (\d+)/(\d+)", r.stdout):
+                self.recall_hits, self.recall_probes = int(found.group(1)), int(found.group(2))
         summary = self.summary(success)
         os.makedirs(log_dir, exist_ok=True)
         path = os.path.join(log_dir, time.strftime("run-%Y%m%d-%H%M%S.json"))
