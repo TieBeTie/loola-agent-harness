@@ -4,3 +4,4 @@ __pycache__/
 .env
 third_party/
 logs/run-*.json
+bench/demo/

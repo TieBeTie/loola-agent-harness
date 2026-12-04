@@ -1,0 +1,9 @@
+{
+  "base": "task-demo.json",
+  "tools": {
+    "mode": "dynamic"
+  },
+  "context": {
+    "compaction": true
+  }
+}

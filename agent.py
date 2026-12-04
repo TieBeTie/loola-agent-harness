@@ -1,18 +1,27 @@
 """Minimal coding agent loop — one tool: bash."""
 import argparse, json, os, subprocess, time
-import requests
 
+import llm
+import config
 from config import CONFIG
 from metrics import RunMetrics
 
 
-LLM = CONFIG["llm"]
-LLM_BASE_URL = LLM["base_url"]
-LLM_API_KEY = LLM["api_key"]
-LLM_MODEL = LLM["model"]
-LLM_HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"}
-MAX_TURNS = CONFIG["agent"]["max_turns"]
-BASH_TIMEOUT_S = CONFIG["agent"]["bash_timeout_s"]
+LLM: dict = {}
+MAX_TURNS = BASH_TIMEOUT_S = 0
+LLM_MODEL = ""
+
+
+def configure(cfg: dict) -> None:
+    """Apply a loaded config to the module settings."""
+    global LLM, MAX_TURNS, BASH_TIMEOUT_S, LLM_MODEL
+    LLM = cfg["llm"]
+    LLM_MODEL = LLM["model"]
+    MAX_TURNS = cfg["agent"]["max_turns"]
+    BASH_TIMEOUT_S = cfg["agent"]["bash_timeout_s"]
+
+
+configure(CONFIG)
 
 SYSTEM_PROMPT = """\
 You are a coding agent. Your job is to help the user with programming tasks.
@@ -60,14 +69,10 @@ def call_tool(name: str, arguments: dict) -> str:
 
 
 def call_llm(messages):
-    payload = {"model": LLM_MODEL, "messages": messages, "tools": LLM_TOOLS, "tool_choice": "auto",
-               "temperature": LLM["temperature"], "max_tokens": LLM["max_tokens"]}
-    llm_http_response = requests.post(f"{LLM_BASE_URL}/chat/completions", json=payload, headers=LLM_HEADERS, timeout=LLM["http_timeout_s"])
-    llm_http_response.raise_for_status()
-    msg = llm_http_response.json()["choices"][0]["message"]
+    msg, usage, ttft = llm.chat(LLM, messages, LLM_TOOLS, stream=LLM.get("stream", False))
     content = (msg.get("content") or "").strip()
     tool_calls = msg.get("tool_calls") or []
-    return content, tool_calls, llm_http_response.json().get("usage")
+    return content, tool_calls, usage, ttft
 
 
 def agent_loop(user_message: str, metrics: RunMetrics) -> None:
@@ -77,8 +82,8 @@ def agent_loop(user_message: str, metrics: RunMetrics) -> None:
     for turn in range(1, MAX_TURNS + 1):
         print(f"\n{'='*60}\n🔄 Turn {turn}\n{'='*60}")
         start = time.perf_counter()
-        content, tool_calls, usage = call_llm(messages)
-        metrics.on_llm(turn, usage, time.perf_counter() - start, len(tool_calls))
+        content, tool_calls, usage, ttft = call_llm(messages)
+        metrics.on_llm(turn, usage, time.perf_counter() - start, len(tool_calls), ttft)
         if content:
             print(f"\n🤖 {content}")
         if not tool_calls:
@@ -101,13 +106,18 @@ def agent_loop(user_message: str, metrics: RunMetrics) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Minimal coding agent with run metrics.")
-    parser.add_argument("task", nargs="+", help="task for the agent")
-    parser.add_argument("--check", help="shell command that exits 0 when the task is solved")
-    parser.add_argument("--log-dir", default=CONFIG["logs_dir"])
+    parser.add_argument("task", nargs="*", help="task for the agent (default: run.task of the config)")
+    parser.add_argument("--config", help="run config JSON (default: config.json)")
+    parser.add_argument("--check", help="shell command that exits 0 when the task is solved (default: run.check)")
     args = parser.parse_args()
-    prompt = " ".join(args.task)
+    cfg = config.load(args.config) if args.config else CONFIG
+    configure(cfg)
+    run = cfg.get("run", {})
+    prompt = " ".join(args.task) or run.get("task", "")
+    if not prompt.strip():
+        parser.error("no task: pass it as an argument or set run.task in the config")
     metrics = RunMetrics(task=prompt, model=LLM_MODEL, tools_chars=len(json.dumps(LLM_TOOLS)))
     try:
         agent_loop(prompt, metrics)
     finally:
-        metrics.finish(args.check, args.log_dir)
+        metrics.finish(args.check or run.get("check"), cfg["logs_dir"])

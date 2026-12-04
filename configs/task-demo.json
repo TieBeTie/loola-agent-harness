@@ -1,0 +1,7 @@
+{
+  "base": "../config.json",
+  "run": {
+    "task": "In the folder bench/demo create fizzbuzz.py with a function fizzbuzz(n) returning the list for 1..n, and tests/test_fizzbuzz.py with pytest tests. Run the tests until they pass.",
+    "check": "python -m pytest -q bench/demo"
+  }
+}

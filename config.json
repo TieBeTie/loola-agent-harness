@@ -6,7 +6,8 @@
     "temperature": 0.1,
     "max_tokens": 4096,
     "http_timeout_s": 300,
-    "retries": 5
+    "retries": 5,
+    "stream": true
   },
   "agent": {
     "max_turns": 1000,
@@ -16,7 +17,8 @@
     "window_tokens": 16000,
     "compact_at": 0.75,
     "keep_recent_tokens": 4000,
-    "tool_output_chars": 12000
+    "tool_output_chars": 12000,
+    "compaction": true
   },
   "tools": {
     "mode": "dynamic",
