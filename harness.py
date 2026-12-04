@@ -85,6 +85,7 @@ class Harness:
             self.tools = [t["schema"] for t in REGISTRY.values()]
             self.system = BASE_PROMPT
         self.loaded: list[str] = []
+        self.loaded_skills: list[str] = []
         self.metrics: RunMetrics | None = None
 
     # --- model calls -------------------------------------------------------------------
@@ -116,6 +117,8 @@ class Harness:
         if self.loaded:
             schemas = [REGISTRY[n]["schema"]["function"] for n in self.loaded]
             text += "\n\nTool schemas you loaded earlier (still usable via use_tool):\n" + json.dumps(schemas, ensure_ascii=False)
+        for name in self.loaded_skills:
+            text += f"\n\nSkill {name} you loaded earlier:\n{self.skills[name]['body']}"
         self.metrics.on_compaction()
         return messages[:2] + [{"role": "user", "content": text}] + messages[cut:]
 
@@ -159,6 +162,8 @@ class Harness:
             return self._search(str(arguments.get("query", ""))), name, arguments
         if self.dynamic and name == "load_skill":
             skill = self.skills.get(arguments.get("name", ""))
+            if skill and arguments["name"] not in self.loaded_skills:
+                self.loaded_skills.append(arguments["name"])
             return (skill["body"] if skill else f"Error: no skill {arguments.get('name')!r}. Skills: {', '.join(self.skills)}"), name, arguments
         if self.dynamic and name == "use_tool":
             inner, inner_args = arguments.get("name", ""), arguments.get("arguments", {})

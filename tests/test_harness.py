@@ -160,3 +160,12 @@ def test_server_errors_are_retried_by_harness(fakes, tmp_path):
     h = make(fake, tmp_path)
     h.run("t")
     assert h.metrics.harness_caught["http_503"] == 2 and len(fake.requests) == 1
+
+
+def test_loaded_skills_survive_compaction(fakes, tmp_path):
+    script = [{"tool_calls": [tool_call("load_skill", {"name": "test-driven-fix"})]}] + big_output_turns(6) + [{"content": "done"}]
+    fake = fakes(script)
+    h = make(fake, tmp_path, window=6000, keep=1500)
+    h.run("t")
+    assert h.metrics.compactions >= 1
+    assert "FAILS for the right reason" in fake.requests[-1]["messages"][2]["content"]  # skill body restated
