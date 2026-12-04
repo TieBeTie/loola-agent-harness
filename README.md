@@ -4,22 +4,22 @@
 
 **Да, цель достигнута.** Длинная задача решена обеими версиями (тесты 8/8, метки 8/8), а новая версия читает вдвое меньше токенов и остаётся внутри окна:
 
-$$
+```math
 \underbrace{\mathrm{success}:1\to1,\quad\mathrm{recall}:1\to1}_{\text{качество сохранено}},\qquad
 \underbrace{\mathrm{promptTok}:105\,282\to49\,968}_{-53\%},\qquad
 \underbrace{\mathrm{newTok}:44\,578\to32\,624}_{-27\%},\qquad
 \underbrace{\mathrm{peakCtx}:18\,579\to8\,769}_{\text{окно }16\,000},\qquad
 \underbrace{\mathrm{toolsTok}:816\to271}_{\text{в каждом запросе}}
-$$
+```
 
 При окне 8 000 токенов старая версия упирается в окно и не решает задачу, а новая один раз сжимает историю и решает её полностью, сохранив все метки через сжатие:
 
-$$
+```math
 \underbrace{\mathrm{success}:0\to1}_{\text{окно }8\,000},\qquad
 \underbrace{\mathrm{compactions}=1,\quad\mathrm{recompute}=2\,655\ \text{токенов}}_{\text{цена одного сжатия}},\qquad
 \underbrace{\mathrm{recall}:0\to1}_{\text{8 из 8 меток}},\qquad
 \underbrace{\mathrm{peakCtx}=6\,005\le8\,000}_{\text{в окне}}
-$$
+```
 
 <sub>`nvidia/nemotron-3.5-super-vl:free`, один запуск на версию; подробности и оговорки в [Результатах](#результаты).</sub>
 
@@ -45,7 +45,7 @@ $$
 
 ## Контекст
 
-$$
+```math
 \begin{aligned}
 &\mathrm{hist}_0=(\mathrm{sysPrompt},\ \mathrm{task}),&&\text{Рассмотрим агента, история которого начинается с системного промпта и задачи;}\\
 &(\mathrm{text}_t,\ \mathrm{calls}_t)=\mathrm{LLM}(\mathrm{hist}_{t-1};\ \mathrm{tools}),&&\text{на шаге } t \text{ модель отвечает текстом или вызовами тулов,}\\
@@ -54,19 +54,19 @@ $$
 &|\mathrm{tools}|\ \text{растёт с числом тулов},&&\text{описание каждого тула оплачивается на каждом шаге,}\\
 &\mathrm{hitRate}=\mathrm{cachedTok}/\mathrm{promptTok},&&\text{а любая правка префикса заставляет сервер пересчитать всё после неё.}
 \end{aligned}
-$$
+```
 
 ## Цель
 
 Удержать запуск в окне и описания тулов вне промпта<br>при наибольшей успешности и наименьшем числе пересчитанных токенов.
 
-$$
+```math
 \begin{aligned}
 \max_{\mathrm{cfg}}\quad&\mathrm{success}(\mathrm{cfg})\\
 \text{затем}\ \min_{\mathrm{cfg}}\quad&\mathrm{newTok}(\mathrm{cfg})=\mathrm{promptTok}-\mathrm{cachedTok}\\
 \text{при}\quad&\mathrm{peakCtx}(\mathrm{cfg})\le\mathrm{window}.
 \end{aligned}
-$$
+```
 
 # Задача 1
 
@@ -104,11 +104,11 @@ $$
 | `compactions` | 0 | 0 |
 | `wall_time_s` | 68 | 72 |
 
-$$
+```math
 \underbrace{\mathrm{promptTok}:105\,282\to49\,968}_{-53\%},\qquad
 \underbrace{\mathrm{newTok}:44\,578\to32\,624}_{-27\%},\qquad
 \underbrace{\mathrm{peakCtx}:18\,579\to8\,769}_{\text{baseline вышел за окно 16k}}
-$$
+```
 
 Сжатие: та же задача и модель, окно **8 000** токенов ([configs/baseline-long-8k.json](configs/baseline-long-8k.json), [configs/improved-long-8k.json](configs/improved-long-8k.json), [logs/matrix-long-8k.json](logs/matrix-long-8k.json)). Без сжатия харнесс останавливает запуск при переполнении окна, как сервер, который отказал бы в запросе.
 
@@ -139,13 +139,13 @@ $$
 
 Корректнее поставить вопрос так: как максимизировать общий префикс KV-cache до и после compaction.
 
-$$
+```math
 \begin{aligned}
 &\mathrm{hist}=(\underbrace{\mathrm{sysPrompt},\ \mathrm{task}}_{\text{не меняются}},\ \underbrace{\mathrm{summary},\ \mathrm{tail}}_{\text{после сжатия}}),&&\text{Системный промпт и задача стоят в начале, так как они не меняются;}\\
 &\mathrm{hist}_t=\mathrm{hist}_{t-1}\,\|\,\mathrm{result}_k,&&\text{схемы тулов и тексты скиллов приходят результатом тула в конец истории,}\\
 &\mathrm{summary}=\mathrm{LLM}(\mathrm{hist}\,\|\,\text{«сожми»}),&&\text{а запрос на сводку продолжает старую историю и тоже читается из кэша.}
 \end{aligned}
-$$
+```
 
 Есть разные стратегии, какие скиллы и тулы оставлять после сжатия: можно посчитать статистику вызовов (`loads`, `missed_loads`) и взять top-k самых частых, можно оставить решение за моделью. Сейчас харнесс повторяет в сводке все загруженные схемы и скиллы.
 
@@ -153,14 +153,14 @@ $$
 
 При вызове моделью тула ошибка может быть как в сигнатуре вызова, так и в самом инструменте.
 
-$$
+```math
 \mathrm{error}\mapsto\begin{cases}
 \text{модели: подсказка со схемой и просьба вызвать снова},&\text{ошибка в сигнатуре: битый JSON, неверные аргументы, неизвестное имя},\\
 \text{модели: результат целиком},&\text{команда честно упала: код}\ne0,\ \text{тесты не прошли},\\
 \text{харнессу: повтор},&\text{временная ошибка среды: сеть, 429, 5xx},\\
 \text{харнессу: лог для исправления},&\text{ошибка внутри инструмента: модели короткое сообщение.}
 \end{cases}
-$$
+```
 
 Ошибки внутри инструмента нужно перехватывать, чтобы исправлять сам харнесс. Пример из прогонов: `grep` по одному файлу всегда отвечал «нет совпадений», модель не могла это исправить; ошибку нашли по логу и исправили тестом [tests/test_tools.py](tests/test_tools.py).
 
