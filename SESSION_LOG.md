@@ -26,8 +26,6 @@
 
 **Агент:** [[goto: cursor | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | agent.py]]Готово, я создал репозиторий loola-agent-harness в папке Software, Tools: там исходный агент со скриншотов (обрезанные куски я восстановил по смыслу), текст задания, AGENTS.md и папка для логов, всё в первом коммите, а на GitHub пока не загружал.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
 **Агент:** [[goto: cursor | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | agent.py:1]]Открываю, репозиторий с исходным агентом теперь открывается в Cursor.
 
 **Автор:** Ты подготовил уже?
@@ -46,21 +44,15 @@
 
 > 🔧 `Bash`: Read card style skill and list demo vault
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Я имею в виду документ.
+**Автор:** Я имею в виду документ.
 
 > 🔧 `Bash`: Get line numbers of key code parts
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ну канал, да?
+**Автор:** Ну канал, да?
 
 > 🔧 `Bash`: Generate analysis canvas and verify code line refs
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ты уже прочитал скилл, да?
+**Автор:** Ты уже прочитал скилл, да?
 
 **Агент:** Да, я прочитал скилл и уже начал собирать доску разбора в Daimo Demo, в папке Loola agent harness, но ты остановил запись, так что она могла не сохраниться; продолжить?
 
@@ -76,8 +68,6 @@
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:1]]Готово. Доска лежит в Daimo Demo, в папке Loola agent harness, и открывается справа. На ней общая модель цикла и шесть карточек компонентов со ссылками на строки кода. Агента я не запускал, потому что адрес модели не задан.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:2]]Открыто. Доска уже справа, и я выделяю заголовок общей модели, с которого начинается разбор.
 
 **Автор:** Hm.
@@ -92,9 +82,7 @@
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:10]]Переименовал. Однобуквенные символы теперь называются по смыслу: история, задача, системный промпт, текст ответа, вызовы, результат, тулы и окно. Замена прошла одинаково на всех карточках, а старую версию я сохранил в резервной копии.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Yeah, I pointed.
+**Автор:** Yeah, I pointed.
 
 **Агент:** [[wait]]
 
@@ -120,9 +108,7 @@ Yeah, I pointed.
 
 [[hint: Чем проверить кэш? | Дам адрес и ключ | Проверь на другой модели | Не сейчас]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Давай лучше сделаем монифицированно. Там же получается по ключу, правильно? По ключу к, кэш, или какой? Какой ключ там возвращает модель? Это Open AI, да, Семантика такая.
+**Автор:** Давай лучше сделаем монифицированно. Там же получается по ключу, правильно? По ключу к, кэш, или какой? Какой ключ там возвращает модель? Это Open AI, да, Семантика такая.
 
 **Агент:** Нет, ключа нет. Да, семантика здесь OpenAI Chat Completions, но сервер не выдаёт никакого ключа или идентификатора сессии: кэш ищется по самому содержимому. vLLM режет токены промпта на блоки, хэширует каждый блок вместе со всеми предыдущими и берёт из памяти совпавшее начало. Поэтому ключом служит сам префикс, а модель возвращает только число закэшированных токенов в поле usage. У самого OpenAI есть ещё необязательный параметр prompt cache key, но он лишь помогает направить запрос на тот же сервер и ключом кэша не является.
 
@@ -140,17 +126,13 @@ Yeah, I pointed.
 
 > 🔧 `WebSearch`: vLLM enable-prompt-tokens-details cached_tokens prefix caching usage
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ой, па по запросу.
+**Автор:** Ой, па по запросу.
 
 **Агент:** Да, по запросу можно. Каждый ответ сам сообщает в поле usage, сколько токенов его промпта взято из кэша, и мой скрипт печатает это число отдельно для каждого запроса. Единственная оговорка: vLLM заполняет это поле, только если сервер запущен с соответствующим флагом, иначе его просто нет в ответе.
 
 [[hint: Проверить это в документации? | Да, найди в интернете | Не надо, верю]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ну, значит, надо просто по этому. Если он есть юсадж, значит, значит, у нас есть квакэш, правильно? Это всегда работает.
+**Автор:** Ну, значит, надо просто по этому. Если он есть юсадж, значит, значит, у нас есть квакэш, правильно? Это всегда работает.
 
 **Агент:** Не совсем. Поле usage приходит всегда, кэш показывает только вложенное число cached tokens, и если оно больше нуля, значит кэш сработал. Если же его нет вовсе, это ещё не значит, что кэша нет: сервер мог просто не включить отчёт о нём. Тогда остаётся сравнить время двух одинаковых запросов.
 
@@ -158,9 +140,7 @@ Yeah, I pointed.
 
 > 🔧 `WebSearch`: vLLM enable-prompt-tokens-details cached_tokens prefix caching usage
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Точно, чтобы мы реализовали и тот, и тот вариант.
+**Автор:** Точно, чтобы мы реализовали и тот, и тот вариант.
 
 **Агент:** No response requested.
 
@@ -168,9 +148,7 @@ Yeah, I pointed.
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Hello?
+**Автор:** Hello?
 
 **Агент:** Да, я тут. Последний поиск ты прервал, поэтому я жду. Могу проверить в интернете, как узнать о кэше, и сделать в скрипте оба способа: по полю cached tokens и по сравнению времени.
 
@@ -198,9 +176,7 @@ Hello?
 - [Measuring LLM prefix caching](https://dev.to/wheynelau/measuring-llm-prefix-caching-the-cache-hit-rate-metric-2n9m)
 - [PrefixBench-H100](https://arxiv.org/pdf/2609.19657)
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ладно, а как. В смотри, вот тут написал пресик запроса постоянно, там, наверное.
+**Автор:** Ладно, а как. В смотри, вот тут написал пресик запроса постоянно, там, наверное.
 
 **Агент:** [[wait]]
 
@@ -224,9 +200,7 @@ Hello?
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Он уже доступен, правильно?
+**Автор:** Он уже доступен, правильно?
 
 **Агент:** Скорее всего, да. Раз в задании просят не ломать префиксный кэш, значит, на их сервере он включён, а в vLLM и SGLang он и так включён по умолчанию. Включать в харнессе ничего не нужно: наша задача только не менять начало запроса. На их сервере я это не проверял, это покажет скрипт проверки, когда будет адрес.
 
@@ -244,9 +218,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:27-39]]Вписал. Сразу под трудностью в общей карточке теперь стоят метрики: успех по внешнему скрипту проверки, токены запроса, из них взятые из кэша и пересчитанные заново, доля кэша, пиковый размер запроса, а также шаги, ошибки тулов и время. Чисел пока нет, они появятся после первого прогона.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-А где пиковый размер? Подожди, распиши это лучше, в виде этого, веде столбика, а то все ушло влево, вправо.
+**Автор:** А где пиковый размер? Подожди, распиши это лучше, в виде этого, веде столбика, а то все ушло влево, вправо.
 
 > 🔧 `Bash`: Rewrite metrics block as one narrow column
 
@@ -254,9 +226,7 @@ Hello?
 
 > 🔧 `Bash`: Restore double backslash line breaks in all cards
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Не принеслось.
+**Автор:** Не принеслось.
 
 **Автор:** Ага, все, все принеслось.
 
@@ -264,9 +234,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:27-44]]Да, всё применилось. Метрики теперь идут одним столбиком: формула, а под ней пояснение, и пиковый размер запроса стоит предпоследним. Переносы строк в формулах я проверил на всех карточках, они целые.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Давай еще распиши все метрики.
+**Автор:** Давай еще распиши все метрики.
 
 > 🔧 `Write`: C:/Users/ramaf/AppData/Local/Temp/loola/more.py
 
@@ -274,9 +242,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:42-51]]Расписал. Вместо строки «ещё» теперь пять метрик с формулами: токены ответов, число шагов, неудачные вызовы тулов, число сжатий истории и общее время.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Можно, Time to First Token, может быть. И. Ну, кажется, все, да. Посмотри, вообще в Харнесах, какие еще.
+**Автор:** Можно, Time to First Token, может быть. И. Ну, кажется, все, да. Посмотри, вообще в Харнесах, какие еще.
 
 > 🔧 `WebSearch`: coding agent harness evaluation metrics tokens cost pass rate context compaction benchmark long-horizon
 
@@ -297,9 +263,7 @@ Hello?
 - [τ-bench](https://arxiv.org/pdf/2406.12045)
 - [Beyond pass@1](https://arxiv.org/pdf/2603.29231)
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-выдели выдели метрики фигурными скобками напиши кому к какой цели относятся метрики типа ну какой не знаю какой какого Какой ка му, так сказать?
+**Автор:** выдели выдели метрики фигурными скобками напиши кому к какой цели относятся метрики типа ну какой не знаю какой какого Какой ка му, так сказать?
 
 **Автор:** выдели выдели метрики фигурными скобками напиши кому к какой цели относятся метрики типа ну какой не знаю какой какого Какой ка му, так сказать? Не знаю даже.
 
@@ -309,9 +273,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:29-47]]Сгруппировал. Метрики теперь стоят в шести группах под фигурными скобками, и у каждой скобки подписана своя цель: успешность, расход токенов, префиксный кэш, подгрузка тулов, сжатие истории и задержка. В группу подгрузки я добавил две новые метрики: сколько токенов занимают описания тулов в запросе и сколько раз модель их догружала.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Так, они полностью проверяют цель.
+**Автор:** Так, они полностью проверяют цель.
 
 **Автор:** Так, они полностью проверяют цель. Покрывает.
 
@@ -325,9 +287,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:29-47]]Добавил. В успешность вошли доля ошибок, которые модель исправила сама, и число ошибок, перехваченных харнессом. В подгрузку тулов — недогруженные и зря догруженные тулы. В сжатие истории — токены, пересчитанные после сжатия, и доля фактов из начала, которые агент помнит после него.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-какая-то ошибка вот
+**Автор:** какая-то ошибка вот
 
 **Автор:** Вот это плохо вижу. Эст, доля ошибок, экс. Мне тут экст пишется в начале.
 
@@ -335,9 +295,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#common:29-47]]Исправил. Это была моя ошибка: при вставке новых строк обратная косая черта перед text превратилась в табуляцию, и в шести местах вместо подписи вылезло «ext». Теперь все подписи должны отображаться нормально.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Поправь дальше вот эти карточки, потому что они уехали, они это.
+**Автор:** Поправь дальше вот эти карточки, потому что они уехали, они это.
 
 **Автор:** Поправь карточки, потому что они уехали.
 
@@ -345,9 +303,7 @@ Hello?
 
 **Агент:** [[goto: obsidian @ right | C:/Users/ramaf/Documents/Daimo Demo | Loola agent harness/Разбор agent harness.canvas:#prefix:2]]Поправил. Общую карточку я удлинил по её содержимому, а остальные шесть поставил под ней в один столбец с промежутками, чтобы они больше не наезжали друг на друга. Высоту я рассчитал по тексту, а не по отрисовке, так что если какая-то карточка обрезается, скажи мне.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Окей, что у нас следующее по плану?
+**Автор:** Окей, что у нас следующее по плану?
 
 **Агент:** Дальше нужна модель для прогонов, потому что в задании вместо адреса заглушка. Пока её нет, можно сделать первый шаг: научить исходный харнесс писать метрики в лог и собрать длинную многошаговую задачу со скриптом проверки. Потом прогнать старую версию, добавить подгрузку тулов, затем сжатие истории, повторить замеры, написать ответы на два вопроса и выложить на GitHub.
 
@@ -378,19 +334,13 @@ Hello?
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | metrics.py:20-30]]Готово, метрики встроены в харнесс. Каждый шаг пишет токены запроса, из кэша и ответа, а также время. Отдельно считаются неудачные вызовы тулов и повторённые команды. В конце запуска выполняется скрипт проверки, а итоги ложатся в лог JSON. Адрес по умолчанию уже указывает на OpenRouter, ключ и модель берутся из переменных окружения. Тест на поддельном сервере проходит, всё закоммичено. На настоящей модели не проверял, жду твой ключ. Подгрузку тулов и сжатие пока не мерю, их счётчики появятся вместе с самими механизмами.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-sk-or-v1-<REDACTED>
-
 > 🔧 `Bash`: Save key to ignored env file and run cache check
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | check_cache.py:1]]Работает. Я сохранил ключ в файл .env, который git игнорирует, и прогнал проверку кэша на gpt-4o-mini через OpenRouter. Первый запрос взял из кэша ноль токенов, второй — 1920 из 2039, то есть кэш префикса срабатывает. По времени разницы почти нет, сеть её заглушает, так что верить надо полю cached tokens. Учти: ключ теперь есть в логе нашей сессии, а этот лог ты будешь сдавать, поэтому перед отправкой его надо вычистить или ключ перевыпустить.
 
 [[hint: Дальше? | Длинная задача с проверкой | Другая модель | Прогнать старый харнесс]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Нормально все, это. Все, не думай об этом. Так, че еще?
+**Автор:** Нормально все, это. Все, не думай об этом. Так, че еще?
 
 **Агент:** Дальше нужна длинная задача. Предлагаю небольшой учебный проект на Python из нескольких модулей с ошибками и тестами. Агенту придётся прочитать много файлов и починить их по очереди, а проверкой будет прогон этих тестов. Каждый запуск будет начинаться с чистой копии проекта, чтобы старый и новый харнесс решали одно и то же.
 
@@ -412,9 +362,7 @@ sk-or-v1-<REDACTED>
 - [DeepSWE](https://arxiv.org/pdf/2607.07946)
 - [LiteCoder-Terminal](https://arxiv.org/pdf/2605.29559)
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Now.
+**Автор:** Now.
 
 **Агент:** [[wait]]
 
@@ -432,9 +380,7 @@ Now.
 
 [[hint: Что берём? | Terminal-Bench 2.0 | Terminal-Bench и одна задача LHTB | Всё-таки LHTB]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ну, значит, значит, только одну задачу запускать. Или две. Я в дотасете.
+**Автор:** Ну, значит, значит, только одну задачу запускать. Или две. Я в дотасете.
 
 **Автор:** Я подумал еще как это сделать сейчас. Пока что...
 
@@ -448,15 +394,11 @@ Now.
 
 **Автор:** Та скиллы, тулы. Вещи эту же задачу реализовывал у меня в Харнесе. Но можешь посмотреть, как это реализовано в PI.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Та скиллы, тулы. Вещи эту же задачу реализовывал у меня в Харнесе. Но можешь посмотреть, как это реализовано в PI. Hia
+**Автор:** Та скиллы, тулы. Вещи эту же задачу реализовывал у меня в Харнесе. Но можешь посмотреть, как это реализовано в PI. Hia
 
 > 🔧 `Bash`: Fetch Pi coding agent sources for compaction and skills
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ладно, он уже в Карнесе работает у нас. У нас не такое сложное Хартнес. Просмотри, как работает войс, как работает Даймо.
+**Автор:** Ладно, он уже в Карнесе работает у нас. У нас не такое сложное Хартнес. Просмотри, как работает войс, как работает Даймо.
 
 **Автор:** как раз и
 
@@ -472,9 +414,7 @@ Now.
 
 > 🔧 `Bash`: Add three example skills with descriptions
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-У у меня динамическая подгрузка скиллов работает в режиме авто.
+**Автор:** У у меня динамическая подгрузка скиллов работает в режиме авто.
 
 **Автор:** Посмотри режим авто.
 
@@ -482,9 +422,7 @@ Now.
 
 > 🔧 `Bash`: Search Daimo config for auto mode
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Умный контик с акшен, я думаю, надо реализовать
+**Автор:** Умный контик с акшен, я думаю, надо реализовать
 
 **Автор:** Умный контик с акшен, я думаю, надо реализовать Flag.
 
@@ -502,9 +440,7 @@ Now.
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Окно.
+**Автор:** Окно.
 
 **Агент:** Нет, размер окна в задании не задан. Там сказано только, что сжатие должно срабатывать при переполнении, а само окно зависит от модели: у gpt-4o-mini это 128 тысяч токенов. Поэтому для проверки мы сами зададим в харнессе искусственный лимит, например 16 тысяч, чтобы сжатие срабатывало уже на коротких задачах.
 
@@ -520,9 +456,7 @@ Now.
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | config.json:1]]Готово. Все константы теперь лежат в config.json: адрес и модель, температура, лимит токенов ответа, таймауты, число шагов, окно в 16 тысяч токенов, порог сжатия, сколько последних токенов сохранять и предел вывода тула. Ключ хранится только в .env. Тест проходит, всё закоммичено. Ещё в репозитории уже лежат реестр из двенадцати тулов и три примера скиллов для будущей подгрузки.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Ты уже нашел у меня динамическую подгрузку скиллов и тулов.
+**Автор:** Ты уже нашел у меня динамическую подгрузку скиллов и тулов.
 
 **Агент:** Нет, не
 
@@ -544,9 +478,7 @@ Now.
 
 **Автор:** Но делаем это по Test Driven Development.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Мы все метрики реализовали. Ката скачать, скачам.
+**Автор:** Мы все метрики реализовали. Ката скачать, скачам.
 
 **Агент:** Не все. Уже считаются успех, шаги, ошибки тулов, повторы, токены запроса, кэша и ответа, доля кэша, пиковый размер запроса и время. Пока не считаются время до первого токена, подгрузки, сжатия, вспоминание фактов, самоисправление и pass в степени k: первые появятся вместе с механизмами, а последнему нужна сводка по нескольким запускам. Датасет Long-Horizon Terminal-Bench скачан в папку third party, но образы Docker не загружены и переходника к нему ещё нет. По TDD начну с тестов: сначала напишу падающие тесты на сжатие и подгрузку, потом сам код.
 
@@ -574,15 +506,11 @@ Now.
 
 > 🔧 `Bash`: Test streaming TTFT path against fake SSE server
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Перед тем как переходить к реализации, напиши конфиг, с помощью которого запускается приложение. Как это я делаю везде.
+**Автор:** Перед тем как переходить к реализации, напиши конфиг, с помощью которого запускается приложение. Как это я делаю везде.
 
 > 🔧 `Bash`: Check repo state and how wan-dit-lab uses configs
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Открой мне его, я посмотрю.
+**Автор:** Открой мне его, я посмотрю.
 
 **Автор:** Открой мне его, я посмотрю. Um
 
@@ -614,9 +542,7 @@ Now.
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | configs/baseline.json:1]]Сделал. Метрики готовы, на каждую есть тест, все тринадцать проходят. Время до первого токена считается через потоковый ответ, и он тоже проверен на поддельном сервере. Запуск теперь идёт по конфигу: в папке configs лежит baseline.json. Он наследует все константы из config.json, меняет только нужное и содержит саму задачу со скриптом проверки. Сейчас в фоне идёт первый настоящий прогон старого харнесса на небольшой задаче.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Хорошо, у нас должно быть. Может должно быть два конфига до и после. Да? Правильно?
+**Автор:** Хорошо, у нас должно быть. Может должно быть два конфига до и после. Да? Правильно?
 
 > 🔧 `Write`: C:/Users/ramaf/AppData/Local/Temp/loola/patch_cfg2.py
 
@@ -624,9 +550,7 @@ Now.
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | configs/improved.json:1]]Да, правильно. Теперь конфигов два: baseline.json — это «до», с полным списком тулов и без сжатия, а improved.json — «после», с подгрузкой и сжатием. Задачу и проверку я вынес в общий task-demo.json, от которого наследуются оба, поэтому они точно решают одно и то же и отличаются только двумя настройками.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Все запускаем.
+**Автор:** Все запускаем.
 
 > 🔧 `Bash`: Check baseline smoke run output
 
@@ -636,9 +560,7 @@ Now.
 
 [[hint: Начинаем реализацию? | Да, тесты на сжатие | Да, тесты на подгрузку | Сначала дождёмся прогона]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Uh implement.
+**Автор:** Uh implement.
 
 > 🔧 `Write`: C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness/tests/fake_llm.py
 
@@ -660,8 +582,6 @@ Uh implement.
 
 **Агент:** [[goto: cursor @ right | C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness | README.md:1]]Готово. Сначала дописал улучшенный харнесс по TDD: подгрузку тулов и скиллов, сжатие истории и обработку ошибок. Все двадцать шесть тестов проходят, в том числе проверка, что начало запроса не меняется между шагами. Потом сделал README в стиле wan-dit-lab: вопрос и ответ, контекст, цель с задачей оптимизации, таблица «общая модель, до, после», метрики по целям, ответы на два вопроса задания и запуск. Результатов там пока нет, это прямо помечено. Ссылка на доску разбора в README пока пустая: сама доска лежит в Obsidian, а не в репозитории. И первый настоящий прогон в фоне до сих пор ничего не вывел, я проверю, не завис ли он.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
 > 🔧 `Bash`: Check whether smoke run is alive or stuck
 
 > 🔧 `Write`: C:/Users/ramaf/AppData/Local/Temp/loola/readme_metrics.py
@@ -670,9 +590,7 @@ Uh implement.
 
 **Агент:** Перенёс. Метрики теперь стоят в начале README сразу после заголовка, в разделе Criteria. Там написано, когда задание считается выполненным, а у каждой метрики указано, в какую сторону она должна измениться. Ещё одно: первый настоящий прогон не дал ни вывода, ни файлов, и процесса уже нет, то есть он тихо упал. Я его перезапущу с выводом ошибок, чтобы найти причину.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Хорошо, пока закамить за пуш, я посмотрю, и Прогони задачи прочее сделай прогон на смоуке, Если все это делало, если все имплементировалось, а если нет, имплементирует до конца, и мы уже и прогоняй.
+**Автор:** Хорошо, пока закамить за пуш, я посмотрю, и Прогони задачи прочее сделай прогон на смоуке, Если все это делало, если все имплементировалось, а если нет, имплементирует до конца, и мы уже и прогоняй.
 
 > 🔧 `Bash`: Check repo clean, no secrets, gh auth
 
@@ -765,9 +683,7 @@ Uh implement.
 
 [[hint: Что дальше? | Перезапустить на более сильной модели | Перезапустить на той же | Уменьшить окно, чтобы сработало сжатие]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-хорошо, сколько они ещё идти будут? Ты реализовал компакт как sysprompt + те скилы, которые используются моделью?
+**Автор:** хорошо, сколько они ещё идти будут? Ты реализовал компакт как sysprompt + те скилы, которые используются моделью?
 
 **Агент:** Уже не идут, оба прогона закончились: старый шёл около восьмидесяти секунд, новый около минуты. Сжатие устроено почти так, как ты говоришь. Системный промпт и задача остаются байт в байт, чтобы попадать в кэш. После них идёт одно сообщение со сводкой, которую пишет сама модель, и туда харнесс дописывает схемы тулов, загруженных до сжатия. Дальше дословно остаются последние ходы. А вот загруженные скиллы я в сводку не повторяю, их текст после сжатия теряется, если он не попал в последние ходы. Это стоит добавить так же, как схемы.
 
@@ -789,9 +705,7 @@ Uh implement.
 
 [[hint: Что дальше? | Перезапустить на более сильной модели | Уменьшить окно, чтобы сработало сжатие | Пока всё]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-хорошо, давай дальше, смоук а потом полный прогон, на чуть более сильной модели
+**Автор:** хорошо, давай дальше, смоук а потом полный прогон, на чуть более сильной модели
 
 > 🔧 `Write`: C:/Inner Firmament/Growth Space/Projects/Software/Tools/loola-agent-harness/bench/run_matrix.py
 
@@ -813,9 +727,7 @@ Uh implement.
 
 **Агент:** Смоук прошёл: на демо-задаче обе версии решили всё. На такой короткой задаче новая версия даже чуть дороже: восемь шагов на поиск тулов съели экономию на их описаниях, которых стало втрое меньше. Это ожидаемо, выигрыш должен проявиться на длинной задаче. Полный прогон на ней уже запущен в фоне, по три раза на каждую версию, займёт минут десять-пятнадцать.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-обруби, надо чтобы занял не больше 5 минут
+**Автор:** обруби, надо чтобы занял не больше 5 минут
 
 > 🔧 `ToolSearch`: select:TaskStop
 
@@ -869,9 +781,7 @@ Uh implement.
 
 [[hint: Что делаем? | Пополню баланс, потом перезапусти | Возьми бесплатную модель | Пока стоп]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-[The person selected this answer button verbatim: Возьми бесплатную модель]
+**Автор:** [The person selected this answer button verbatim: Возьми бесплатную модель]
 
 > 🔧 `Bash`: List free tool-capable models and key limits
 
@@ -907,9 +817,7 @@ Uh implement.
 
 **Агент:** [[goto: browser | https://github.com/TieBeTie/loola-agent-harness#результаты]]На бесплатной модели обе версии полностью решили длинную задачу: все восемь тестов и все восемь меток в отчёте. Новая версия прочитала вдвое меньше токенов, сервер пересчитал на 27 процентов меньше, и она уместилась в окно, тогда как старая за него вышла. Но есть три оговорки. Запуск был один на версию. Сжатие ни разу не сработало, потому что новой версии не понадобилось столько места. А доля кэша у новой версии почему-то ниже, причину я не выяснял. Таблица, наблюдения и пометки о том, что не измерено, уже в README, всё запушено.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Надо измерить. Надо измерить компакт. Обязательно посмотри какую-нибудь задачу, где компакт можно измерить.
+**Автор:** Надо измерить. Надо измерить компакт. Обязательно посмотри какую-нибудь задачу, где компакт можно измерить.
 
 > 🔧 `Bash`: Write failing test for window enforcement
 
@@ -925,9 +833,7 @@ Uh implement.
 
 **Агент:** Сделал так, чтобы сжатие можно было измерить на той же длинной задаче. Окно сузил до 8 тысяч токенов: новой версии там понадобилось почти девять, так что сжатие обязано сработать. Ещё харнесс теперь соблюдает окно как жёсткий предел. Без сжатия запуск останавливается, как если бы сервер отказал. Метки модулей печатаются в самом начале, поэтому после сжатия будет видно, сохранила ли их сводка. Тест на это сначала упал, теперь проходит, всего тридцать один. Прогон идёт в фоне, тоже до пяти минут.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-**1. Как сделать compaction и подгрузку скиллов так, чтобы не инвалидировать Prompt Cache (KV-cache префикса) на каждом шаге?**
+**Автор:** **1. Как сделать compaction и подгрузку скиллов так, чтобы не инвалидировать Prompt Cache (KV-cache префикса) на каждом шаге?**
 Корректнее поставить формулировку так, как максимизировать префиксы KV-cache до и после compaction. Очевидно, что системный промпт и задачу пользователя необходимо хранить в начале текста, так как они не меняются. Есть разные стратегии какие скиллы и туллы оставлять, можно посчитать статистики и взять top-k самых частых, можно оставить решение за моделью. 
 
 **2. Какие ошибки тулов нужно отдавать обратно модели для самоисправления, а какие перехватывать детерминированно на уровне харнесса?**
@@ -947,9 +853,7 @@ Uh implement.
 
 **Агент:** Я вставил твои ответы в README и запушил. Твой текст остался, а дополнения я оформил по-твоему: сначала предложение, потом формула с подписями справа. В первом ответе есть схема истории до и после сжатия, во втором — разбор ошибок на четыре случая и пример с grep. Учти: у тебя в браузере открыт редактор README на GitHub. Если сохранишь его поверх, GitHub выдаст конфликт, так что лучше сначала обнови страницу.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Хорошо. Где метрики? Я не вижу их в ритме.
+**Автор:** Хорошо. Где метрики? Я не вижу их в ритме.
 
 > 🔧 `Bash`: Check README headings on latest main
 
@@ -957,9 +861,7 @@ Uh implement.
 
 [[hint: Переименовать раздел? | В «Метрики» | В «Метрики и критерии» | Оставить]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Сначала надо вверху сам писать метрики.
+**Автор:** Сначала надо вверху сам писать метрики.
 
 **Автор:** Цель достигнута, достигнута. Напиши.
 
@@ -997,23 +899,17 @@ Uh implement.
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Я случайно выключил, неудобно считается в столбик, сделай в столбик, и
+**Автор:** Я случайно выключил, неудобно считается в столбик, сделай в столбик, и
 
 **Автор:** Я случайно выключил, неудобно считается в столбик, сделай в столбик, и Yeah,
 
 > 🔧 `Bash`: Pull and read current README top
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-И зачем мне критерии внизу, если...
+**Автор:** И зачем мне критерии внизу, если...
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-А на критерием наверное можно.
+**Автор:** А на критерием наверное можно.
 
 **Автор:** А на критерием наверное можно. Yeah.
 
@@ -1023,9 +919,7 @@ Uh implement.
 
 **Автор:** Слей критерии и табличку критерии и с табличку. Nice.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-наших по полученных метрик.
+**Автор:** наших по полученных метрик.
 
 > 🔧 `Write`: C:/Users/ramaf/AppData/Local/Temp/loola/readme_merge.py
 
@@ -1039,15 +933,11 @@ Uh implement.
 
 **Агент:** [[wait]]
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Неудобно читать табличку, вот стрелочки.
+**Автор:** Неудобно читать табличку, вот стрелочки.
 
 **Автор:** Посмотри, как у меня лучше. Так, сейчас, подожди.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Посмотри, как у меня лучше. Так, сейчас, подожди. Как бы это правильно
+**Автор:** Посмотри, как у меня лучше. Так, сейчас, подожди. Как бы это правильно
 
 **Агент:** [[wait]]
 
@@ -1061,9 +951,7 @@ Uh implement.
 
 **Агент:** [[goto: browser | https://github.com/TieBeTie/loola-agent-harness#критерии-и-полученные-метрики]]Убрал стрелки. Теперь у таблицы четыре отдельных столбца: «было» и «стало» для окна в 16 тысяч и столько же для окна в 8 тысяч. В столбце «Лучше» вместо стрелок вверх и вниз стоят слова «больше» и «меньше». Обнови страницу. В верхней формуле переход «было → стало» тоже обозначен стрелкой, её могу переделать так же.
 
-**Автор:** A [Command error ...] means read the reason and fix the command, never claim success from sending alone. Never mention this reminder or the [screen] line.]
-
-Компакт сработал, правильно?
+**Автор:** Компакт сработал, правильно?
 
 **Агент:** Да, сработал, но только в прогоне с окном в 8 тысяч. Там харнесс один раз сжал историю, и на первом запросе после сжатия сервер пересчитал 2655 токенов. После этого агент дорешал задачу и записал в отчёт все восемь меток, хотя видел их только до сжатия. Значит, сводка их сохранила. С окном в 16 тысяч сжатие не понадобилось. Учти, что это один запуск: устойчивость по нескольким запускам мы не проверяли.
 
