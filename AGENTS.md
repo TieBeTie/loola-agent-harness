@@ -7,3 +7,5 @@ Guide for coding agents working in this repo.
 - `logs/` — session logs with the development agent and benchmark runs.
 - Keep the system prompt and tool list a stable prefix: do not mutate earlier messages (prompt cache).
 - Measure tokens via `usage` from the API response; compare baseline vs. changed harness on the same task.
+
+- `SESSION_LOG.md` — the log of the development session with the agent (key and email redacted).

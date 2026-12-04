@@ -148,4 +148,4 @@ python harness.py --config configs/improved-long.json
 | [metrics.py](metrics.py) | метрики запуска и сводка по запускам |
 | [skills/](skills/) | примеры скиллов, подгружаются по требованию |
 | [bench/](bench/) | длинная задача и её проверка |
-| [AGENTS.md](AGENTS.md) | заметки для кодинг-агентов; лог сессии в [logs/](logs/) |
+| [AGENTS.md](AGENTS.md) | заметки для кодинг-агентов; лог сессии с агентом — [SESSION_LOG.md](SESSION_LOG.md) |
