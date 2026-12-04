@@ -10,6 +10,26 @@ $$
 \underbrace{\mathrm{compactions}\ll\mathrm{turns}}_{\text{one recompute per compaction}}
 $$
 
+## Criteria
+
+The task is done when the improved harness, on the same long task and the same model, keeps or raises success and lowers the spend, with every metric below measured `baseline → improved`. Each group checks one part of the goal; all are written to `logs/run-*.json` ([metrics.py](metrics.py), tests in [tests/test_metric_units.py](tests/test_metric_units.py)).
+
+| Goal | Metric | Better |
+| :--- | :--- | :--- |
+| Success | `success` (external check script), `pass^k` (solved in all k runs) | ↑ |
+| | `turns`, `tool_errors`, `wasted_turns` (repeated calls) | ↓ |
+| | `self_fixed` (errors the model fixed itself), `harness_caught` (errors caught by the harness) | ↑ / reported |
+| Token spend | `prompt_tok`, `new_tok = prompt_tok − cached_tok`, `out_tok`, `cost_per_success` | ↓ |
+| Prefix cache | `hit_rate = cached_tok / prompt_tok` | ↑ |
+| | `ttft_mean_s` (time to first token) | ↓ |
+| Tool loading | `tools_tok_est` (tool schemas per request), `missed_loads`, `unused_loads` | ↓ |
+| | `loads` | reported |
+| Compaction | `peak_ctx` | ≤ window |
+| | `recompute_tok` (recomputed after a compaction) | ↓ |
+| | `recall` (facts kept through a compaction) | ↑ |
+| | `compactions` | reported |
+| Latency | `wall_time_s` | ↓ |
+
 ## Context
 
 $$
@@ -46,21 +66,6 @@ Model the harness so that every mechanism is one map with a fixed contract, and 
 | [Improved](harness.py)<br>[improved.json](configs/improved.json) | $`\displaystyle \begin{aligned}&\mathrm{tools}^{(1)}=\{\mathrm{bash},\ \mathrm{tool\_search},\ \mathrm{use\_tool},\ \mathrm{load\_skill}\}\\&\text{catalog: one line per tool and skill in }\mathrm{sysPrompt}\\&\text{schemas and skills arrive as tool results}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{trigger: }\widehat{\mathrm{prompt}}_t>0.75\cdot\mathrm{window}\\&\mathrm{summary}=\mathrm{LLM}(\mathrm{hist}\,\|\,\text{"summarize"})\ \ \text{(cache hit)}\\&\mathrm{tail}=\text{last turns}\le\mathrm{keepRecent},\ \text{cut at a turn}\\&\text{loaded schemas restated in the summary}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{model: bad JSON, wrong arguments + schema,}\\&\quad\text{unknown tool + close names, exit}\ne0\\&\text{harness: HTTP 429/5xx retry, output clip,}\\&\quad\text{context overflow}\to\Phi_{\rm compact}\end{aligned}`$ | `python harness.py --config configs/improved.json` |
 
 All constants live in [config.json](config.json); a run config in [configs/](configs/) names it as `base` and overrides only what differs.
-
-## Metrics
-
-Each group checks one part of the goal; all are written to `logs/run-*.json` ([metrics.py](metrics.py), tests in [tests/test_metric_units.py](tests/test_metric_units.py)).
-
-| Goal | Metrics |
-| :--- | :--- |
-| Success | `success` (external check), `pass^k`, `turns`, `tool_errors`, `self_fixed`, `harness_caught`, `wasted_turns` |
-| Token spend | `prompt_tok`, `new_tok`, `out_tok`, `cost_per_success` |
-| Prefix cache | `cached_tok`, `hit_rate`, `ttft_mean_s` |
-| Tool loading | `tools_tok_est`, `loads`, `missed_loads`, `unused_loads` |
-| Compaction | `peak_ctx`, `compactions`, `recompute_tok`, `recall` |
-| Latency | `wall_time_s` |
-
-The server's cache can be checked on its own: `python check_cache.py` (on `openai/gpt-4o-mini` via OpenRouter the second identical prefix read 1920 of 2039 prompt tokens from the cache).
 
 # Results
 
