@@ -1,0 +1,11 @@
+{
+  "base": "task-long.json",
+  "tools": {
+    "mode": "dynamic"
+  },
+  "context": {
+    "compaction": true,
+    "window_tokens": 8000,
+    "keep_recent_tokens": 2000
+  }
+}

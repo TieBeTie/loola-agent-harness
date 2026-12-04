@@ -178,8 +178,14 @@ class Harness:
         try:
             for turn in range(1, self.cfg["agent"]["max_turns"] + 1):
                 limit = self.ctx["window_tokens"] * self.ctx["compact_at"]
-                if self.ctx.get("compaction") and self._estimate(messages, last_prompt, last_len) > limit:
+                estimate = self._estimate(messages, last_prompt, last_len)
+                if self.ctx.get("compaction") and estimate > limit:
                     messages, last_prompt = self._compact(messages), None
+                elif estimate > self.ctx["window_tokens"]:
+                    # the window is a hard limit, as on a real server: without compaction the run ends here
+                    self.metrics.on_harness_catch("window_exceeded")
+                    print(f"⛔ Context window exceeded: ~{estimate} > {self.ctx['window_tokens']} tokens")
+                    break
                 start = time.perf_counter()
                 try:
                     msg, usage, ttft = self._chat(messages)

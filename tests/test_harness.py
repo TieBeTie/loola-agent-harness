@@ -191,3 +191,11 @@ def test_continue_until_check(fakes, tmp_path):
     s = h.run("t", check)
     assert s["success"] == 1 and len(fake.requests) == 3
     assert "not solved yet" in fake.requests[1]["messages"][-1]["content"]
+
+
+def test_window_is_enforced_without_compaction(fakes, tmp_path):
+    fake = fakes(big_output_turns(6) + [{"content": "done"}])
+    h = make(fake, tmp_path, compaction=False, window=4000, keep=1500)
+    h.run("t")
+    assert h.metrics.harness_caught["window_exceeded"] == 1      # stopped like a real server would refuse
+    assert all(len(json.dumps(r["messages"])) // 4 <= 4000 for r in fake.requests)
