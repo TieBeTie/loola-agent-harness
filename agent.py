@@ -2,14 +2,17 @@
 import argparse, json, os, subprocess, time
 import requests
 
+from config import CONFIG
 from metrics import RunMetrics
 
 
-LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
-LLM_API_KEY = os.environ.get("LLM_API_KEY", "...")
-LLM_MODEL = os.environ.get("LLM_MODEL", "...")
+LLM = CONFIG["llm"]
+LLM_BASE_URL = LLM["base_url"]
+LLM_API_KEY = LLM["api_key"]
+LLM_MODEL = LLM["model"]
 LLM_HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"}
-MAX_TURNS = 1000
+MAX_TURNS = CONFIG["agent"]["max_turns"]
+BASH_TIMEOUT_S = CONFIG["agent"]["bash_timeout_s"]
 
 SYSTEM_PROMPT = """\
 You are a coding agent. Your job is to help the user with programming tasks.
@@ -39,11 +42,11 @@ LLM_TOOLS = [
 
 def run_bash(command: str) -> str:
     try:
-        command_result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=120)
+        command_result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=BASH_TIMEOUT_S)
         out = command_result.stdout + (f"\nSTDERR:\n{command_result.stderr}" if command_result.stderr else "")
         return f"Exit code: {command_result.returncode}\n{out}"
     except subprocess.TimeoutExpired:
-        return "Error: command timed out after 120s"
+        return f"Error: command timed out after {BASH_TIMEOUT_S}s"
 
 
 def call_tool(name: str, arguments: dict) -> str:
@@ -58,8 +61,8 @@ def call_tool(name: str, arguments: dict) -> str:
 
 def call_llm(messages):
     payload = {"model": LLM_MODEL, "messages": messages, "tools": LLM_TOOLS, "tool_choice": "auto",
-               "temperature": 0.1, "max_tokens": 4096}
-    llm_http_response = requests.post(f"{LLM_BASE_URL}/chat/completions", json=payload, headers=LLM_HEADERS, timeout=300)
+               "temperature": LLM["temperature"], "max_tokens": LLM["max_tokens"]}
+    llm_http_response = requests.post(f"{LLM_BASE_URL}/chat/completions", json=payload, headers=LLM_HEADERS, timeout=LLM["http_timeout_s"])
     llm_http_response.raise_for_status()
     msg = llm_http_response.json()["choices"][0]["message"]
     content = (msg.get("content") or "").strip()
@@ -100,7 +103,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Minimal coding agent with run metrics.")
     parser.add_argument("task", nargs="+", help="task for the agent")
     parser.add_argument("--check", help="shell command that exits 0 when the task is solved")
-    parser.add_argument("--log-dir", default="logs")
+    parser.add_argument("--log-dir", default=CONFIG["logs_dir"])
     args = parser.parse_args()
     prompt = " ".join(args.task)
     metrics = RunMetrics(task=prompt, model=LLM_MODEL, tools_chars=len(json.dumps(LLM_TOOLS)))

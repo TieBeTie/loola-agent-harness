@@ -14,9 +14,11 @@ one is cold) and differ only in the last user message. Three independent signals
 import os, re, time, uuid
 import requests
 
-BASE = os.environ.get("LLM_BASE_URL", "http://ip:port/v1").rstrip("/")
-KEY = os.environ.get("LLM_API_KEY", "...")
-MODEL = os.environ.get("LLM_MODEL", "...")
+from config import CONFIG
+
+BASE = CONFIG["llm"]["base_url"].rstrip("/")
+KEY = CONFIG["llm"]["api_key"]
+MODEL = CONFIG["llm"]["model"]
 HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {KEY}"}
 
 
