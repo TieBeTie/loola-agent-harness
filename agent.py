@@ -1,11 +1,13 @@
 """Minimal coding agent loop — one tool: bash."""
-import json, sys, subprocess
+import argparse, json, os, subprocess, time
 import requests
 
+from metrics import RunMetrics
 
-LLM_BASE_URL = "http://ip:port/v1"
-LLM_API_KEY = "..."
-LLM_MODEL = "..."
+
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "...")
+LLM_MODEL = os.environ.get("LLM_MODEL", "...")
 LLM_HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"}
 MAX_TURNS = 1000
 
@@ -62,16 +64,18 @@ def call_llm(messages):
     msg = llm_http_response.json()["choices"][0]["message"]
     content = (msg.get("content") or "").strip()
     tool_calls = msg.get("tool_calls") or []
-    return content, tool_calls
+    return content, tool_calls, llm_http_response.json().get("usage")
 
 
-def agent_loop(user_message: str) -> None:
+def agent_loop(user_message: str, metrics: RunMetrics) -> None:
     messages: list[dict[str, object]] = [
         {"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_message},
     ]
     for turn in range(1, MAX_TURNS + 1):
         print(f"\n{'='*60}\n🔄 Turn {turn}\n{'='*60}")
-        content, tool_calls = call_llm(messages)
+        start = time.perf_counter()
+        content, tool_calls, usage = call_llm(messages)
+        metrics.on_llm(turn, usage, time.perf_counter() - start, len(tool_calls))
         if content:
             print(f"\n🤖 {content}")
         if not tool_calls:
@@ -85,6 +89,7 @@ def agent_loop(user_message: str) -> None:
             tool_call_id = tool_call["id"]
             print(f"{prefix}🔧 Tool: {function}({json.dumps(arguments, ensure_ascii=False)})")
             result = call_tool(function, arguments)
+            metrics.on_tool(function, arguments, result)
             print(f"   → {result[:500]}{'...' if len(result)>500 else ''}")
             messages.append({"role": "assistant", "content": content or None, "tool_calls": [tool_call]})
             messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": result})
@@ -92,8 +97,14 @@ def agent_loop(user_message: str) -> None:
 
 
 if __name__ == "__main__":
-    prompt = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else ""
-    if not prompt.strip():
-        print("No task provided. Exiting.")
-        sys.exit(1)
-    agent_loop(prompt)
+    parser = argparse.ArgumentParser(description="Minimal coding agent with run metrics.")
+    parser.add_argument("task", nargs="+", help="task for the agent")
+    parser.add_argument("--check", help="shell command that exits 0 when the task is solved")
+    parser.add_argument("--log-dir", default="logs")
+    args = parser.parse_args()
+    prompt = " ".join(args.task)
+    metrics = RunMetrics(task=prompt, model=LLM_MODEL, tools_chars=len(json.dumps(LLM_TOOLS)))
+    try:
+        agent_loop(prompt, metrics)
+    finally:
+        metrics.finish(args.check, args.log_dir)
