@@ -2,7 +2,7 @@
 
 Can a minimal coding agent load tools on demand and compact its history on overflow, and still read almost every prompt token from the server's prefix cache?
 
-**Yes, by design; the numbers are pending** (see [Results](#results)).
+**Yes, by design, the numbers are pending** (see [Results](#results)).
 
 $$
 \underbrace{\mathrm{hist}_{t-1}\ \text{is a prefix of}\ \mathrm{hist}_t}_{\text{cache hit on every step}}
