@@ -3,14 +3,14 @@
 `config.json` holds every constant. A run config in `configs/` names it as `base` and
 overrides only what differs, plus `run.task` and `run.check`:
 
-    python agent.py --config configs/baseline.json
+    python -m loola.harness --config configs/baseline.json
 
 Environment variables LLM_BASE_URL and LLM_MODEL override the config; the API key comes
 only from the environment or `.env` (variable named by llm.api_key_env).
 """
 import json, os
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 
 
 def _load_dotenv(path: str) -> None:

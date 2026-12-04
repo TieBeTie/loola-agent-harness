@@ -6,7 +6,7 @@ is checked without a model or a network.
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from metrics import RunMetrics, aggregate
+from loola.metrics import RunMetrics, aggregate
 
 OK, FAIL = "Exit code: 0\nok", "Exit code: 1\nboom"
 

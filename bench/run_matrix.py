@@ -5,7 +5,7 @@
 import argparse, glob, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from metrics import aggregate
+from loola.metrics import aggregate
 
 KEYS = ["success", "turns", "tool_errors", "wasted_turns", "prompt_tok", "new_tok", "out_tok", "hit_rate",
         "ttft_mean_s", "tools_tok_est", "loads", "missed_loads", "peak_ctx", "compactions", "recompute_tok", "recall", "wall_time_s"]
@@ -31,7 +31,7 @@ def main() -> None:
             before = set(glob.glob(os.path.join(root, "logs", "run-*.json")))
             with open(os.path.join(root, "logs", f"{name}-{i}.out"), "w", encoding="utf-8") as out:
               try:
-                subprocess.run([sys.executable, "-u", "-X", "utf8", "harness.py", "--config", cfg], cwd=root, stdout=out, stderr=subprocess.STDOUT, timeout=args.timeout)
+                subprocess.run([sys.executable, "-u", "-X", "utf8", "-m", "loola.harness", "--config", cfg], cwd=root, stdout=out, stderr=subprocess.STDOUT, timeout=args.timeout)
               except subprocess.TimeoutExpired:
                 print(f"{name} #{i}: timed out after {args.timeout}s", flush=True)
             time.sleep(1)  # run logs are named by the second

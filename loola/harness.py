@@ -8,14 +8,13 @@ Prefix-cache rules this harness keeps (model card, «Префикс запрос
     recent turns follow; the summary request itself is the old history plus one
     user message, so it is read from the cache.
 
-    python harness.py --config configs/improved.json
+    python -m loola.harness --config configs/improved.json
 """
 import argparse, difflib, json, os, re, subprocess, time
 
-import config
-import llm
-from metrics import RunMetrics
-from tools import REGISTRY, catalog, clip, validate, MAX_OUTPUT_CHARS
+from loola import config, llm
+from loola.metrics import RunMetrics
+from loola.tools import REGISTRY, catalog, clip, validate, MAX_OUTPUT_CHARS
 
 CHARS_PER_TOKEN = 4
 

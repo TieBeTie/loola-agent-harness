@@ -5,7 +5,7 @@ sees one line per tool in the system prompt and fetches full schemas with `tool_
 """
 import json, os, re, shutil, subprocess, urllib.request
 
-from config import CONFIG
+from loola.config import CONFIG
 
 MAX_OUTPUT_CHARS = CONFIG["context"]["tool_output_chars"]  # one tool result never floods the window
 

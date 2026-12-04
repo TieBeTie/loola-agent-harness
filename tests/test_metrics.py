@@ -9,8 +9,8 @@ import pytest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import agent
-from metrics import RunMetrics
+from loola import agent
+from loola.metrics import RunMetrics
 
 SCRIPT = [
     {"tool_calls": [{"id": "1", "type": "function", "function": {"name": "bash", "arguments": json.dumps({"command": "echo hi"})}}]},

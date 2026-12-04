@@ -1,10 +1,9 @@
 """Minimal coding agent loop — one tool: bash."""
 import argparse, json, os, subprocess, time
 
-import llm
-import config
-from config import CONFIG
-from metrics import RunMetrics
+from loola import config, llm
+from loola.config import CONFIG
+from loola.metrics import RunMetrics
 
 
 LLM: dict = {}

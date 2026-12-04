@@ -51,8 +51,8 @@
 | Версия | Тулы в запросе | Сжатие | Ошибки | Запуск |
 | :--- | :--- | :--- | :--- | :--- |
 | Общая модель | $`\displaystyle \mathrm{tools}:\ \text{неизменны за запуск}`$ | $`\displaystyle \Phi_{\rm compact}:\ \mathrm{hist}\mapsto(\mathrm{sysPrompt},\mathrm{task},\mathrm{summary},\mathrm{tail})`$ | $`\displaystyle \mathrm{error}\mapsto\begin{cases}\text{модели},&\text{она может исправить}\\\text{харнессу},&\text{детерминированно}\end{cases}`$ | |
-| [Baseline](agent.py)<br>[baseline-long.json](configs/baseline-long.json) | $`\displaystyle \mathrm{tools}^{(0)}=\{\text{все 12 схем}\}`$ | $`\displaystyle \text{нет: }\mathrm{hist}\ \text{растёт, пока сервер не откажет}`$ | $`\displaystyle \text{все ошибки уходят модели текстом;}\ \text{ошибка HTTP роняет запуск}`$ | `python harness.py --config configs/baseline-long.json` |
-| [Improved](harness.py)<br>[improved-long.json](configs/improved-long.json) | $`\displaystyle \begin{aligned}&\mathrm{tools}^{(1)}=\{\mathrm{bash},\ \mathrm{tool\_search},\ \mathrm{use\_tool},\ \mathrm{load\_skill}\}\\&\text{каталог: строка на тул и скилл в }\mathrm{sysPrompt}\\&\text{схемы и скиллы приходят результатами тулов}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{порог: }\widehat{\mathrm{prompt}}_t>0.75\cdot\mathrm{window}\\&\mathrm{summary}=\mathrm{LLM}(\mathrm{hist}\,\|\,\text{«сожми»})\ \ \text{(из кэша)}\\&\mathrm{tail}=\text{последние ходы}\le\mathrm{keepRecent},\ \text{разрез по ходу}\\&\text{загруженные схемы повторены в summary}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{модели: битый JSON, неверные аргументы + схема,}\\&\quad\text{неизвестный тул + похожие имена, код}\ne0\\&\text{харнессу: повтор HTTP 429/5xx, обрезка вывода,}\\&\quad\text{переполнение окна}\to\Phi_{\rm compact}\end{aligned}`$ | `python harness.py --config configs/improved-long.json` |
+| [Baseline](loola/agent.py)<br>[baseline-long.json](configs/baseline-long.json) | $`\displaystyle \mathrm{tools}^{(0)}=\{\text{все 12 схем}\}`$ | $`\displaystyle \text{нет: }\mathrm{hist}\ \text{растёт, пока сервер не откажет}`$ | $`\displaystyle \text{все ошибки уходят модели текстом;}\ \text{ошибка HTTP роняет запуск}`$ | `python -m loola.harness --config configs/baseline-long.json` |
+| [Improved](loola/harness.py)<br>[improved-long.json](configs/improved-long.json) | $`\displaystyle \begin{aligned}&\mathrm{tools}^{(1)}=\{\mathrm{bash},\ \mathrm{tool\_search},\ \mathrm{use\_tool},\ \mathrm{load\_skill}\}\\&\text{каталог: строка на тул и скилл в }\mathrm{sysPrompt}\\&\text{схемы и скиллы приходят результатами тулов}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{порог: }\widehat{\mathrm{prompt}}_t>0.75\cdot\mathrm{window}\\&\mathrm{summary}=\mathrm{LLM}(\mathrm{hist}\,\|\,\text{«сожми»})\ \ \text{(из кэша)}\\&\mathrm{tail}=\text{последние ходы}\le\mathrm{keepRecent},\ \text{разрез по ходу}\\&\text{загруженные схемы повторены в summary}\end{aligned}`$ | $`\displaystyle \begin{aligned}&\text{модели: битый JSON, неверные аргументы + схема,}\\&\quad\text{неизвестный тул + похожие имена, код}\ne0\\&\text{харнессу: повтор HTTP 429/5xx, обрезка вывода,}\\&\quad\text{переполнение окна}\to\Phi_{\rm compact}\end{aligned}`$ | `python -m loola.harness --config configs/improved-long.json` |
 
 Все константы лежат в [config.json](config.json); конфиг запуска в [configs/](configs/) называет его `base` и переопределяет только отличия, а также задачу `run.task`, подготовку `run.setup` и проверку `run.check`.
 
@@ -66,7 +66,7 @@
 
 ## Критерии и полученные метрики
 
-Задание выполнено, если улучшенный харнесс на той же длинной задаче и той же модели сохраняет или повышает успешность и снижает расход. Каждая группа проверяет свою часть цели; все метрики пишутся в `logs/run-*.json` ([metrics.py](metrics.py), тесты в [tests/test_metric_units.py](tests/test_metric_units.py)). «Было» — исходный харнесс (baseline), «стало» — улучшенный (improved), по одному запуску.
+Задание выполнено, если улучшенный харнесс на той же длинной задаче и той же модели сохраняет или повышает успешность и снижает расход. Каждая группа проверяет свою часть цели; все метрики пишутся в `logs/run-*.json` ([loola/metrics.py](loola/metrics.py), тесты в [tests/test_metric_units.py](tests/test_metric_units.py)). «Было» — исходный харнесс (baseline), «стало» — улучшенный (improved), по одному запуску.
 
 | Цель | Метрика | Лучше | Было, окно 16k | Стало, окно 16k | Было, окно 8k | Стало, окно 8k |
 | :--- | :--- | :---: | ---: | ---: | ---: | ---: |
@@ -97,7 +97,7 @@
 - `hit_rate` ниже у новой версии; причина не исследована (у бесплатного провайдера кэш не гарантирован, запусков по одному).
 - При окне 16 000 сжатие не понадобилось (`peak_ctx` < порога 12 000); при окне 8 000 оно сработало один раз и стоило 2 655 пересчитанных токенов, а все 8 меток, напечатанных до сжатия, дошли до отчёта через сводку.
 
-Не измерено: разброс (нужно ≥ 3 запусков на версию) и `pass^k` по нескольким запускам. Ранее: на `openai/gpt-4o-mini` одинаковый префикс отдал из кэша 1920 из 2039 токенов (`python check_cache.py`); демо-задача на `gpt-4.1-mini` решена обеими версиями.
+Не измерено: разброс (нужно ≥ 3 запусков на версию) и `pass^k` по нескольким запускам. Ранее: на `openai/gpt-4o-mini` одинаковый префикс отдал из кэша 1920 из 2039 токенов (`python scripts/check_cache.py`); демо-задача на `gpt-4.1-mini` решена обеими версиями.
 
 # Вопросы задания
 
@@ -136,16 +136,17 @@
 pip install -r requirements.txt
 echo LLM_API_KEY=... > .env
 python -m pytest -q tests                            # 26 тестов, поддельный сервер, ключ не нужен
-python harness.py --config configs/improved-long.json
+python -m loola.harness --config configs/improved-long.json
 ```
 
 | Файл | Роль |
 | :--- | :--- |
-| [agent.py](agent.py) | исходный цикл из задания и метрики |
-| [harness.py](harness.py) | улучшенный цикл: динамические тулы и скиллы, сжатие, политика ошибок |
-| [tools.py](tools.py) | реестр тулов, проверка аргументов, обрезка вывода |
-| [llm.py](llm.py) | клиент `/chat/completions`: потоковый ответ (TTFT), повторы |
-| [metrics.py](metrics.py) | метрики запуска и сводка по запускам |
+| [loola/agent.py](loola/agent.py) | исходный цикл из задания и метрики |
+| [loola/harness.py](loola/harness.py) | улучшенный цикл: динамические тулы и скиллы, сжатие, политика ошибок |
+| [loola/tools.py](loola/tools.py) | реестр тулов, проверка аргументов, обрезка вывода |
+| [loola/llm.py](loola/llm.py) | клиент `/chat/completions`: потоковый ответ (TTFT), повторы |
+| [loola/metrics.py](loola/metrics.py) | метрики запуска и сводка по запускам |
+| [scripts/check_cache.py](scripts/check_cache.py) | проверка префиксного кэша сервера |
 | [skills/](skills/) | примеры скиллов, подгружаются по требованию |
 | [bench/](bench/) | длинная задача и её проверка |
 | [AGENTS.md](AGENTS.md) | заметки для кодинг-агентов; лог сессии с агентом — [SESSION_LOG.md](SESSION_LOG.md) |

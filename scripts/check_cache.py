@@ -11,10 +11,11 @@ one is cold) and differ only in the last user message. Three independent signals
 
     LLM_BASE_URL=http://host:port/v1 LLM_API_KEY=... LLM_MODEL=... python check_cache.py
 """
-import os, re, time, uuid
+import os, re, sys, time, uuid
 import requests
 
-from config import CONFIG
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loola.config import CONFIG
 
 BASE = CONFIG["llm"]["base_url"].rstrip("/")
 KEY = CONFIG["llm"]["api_key"]

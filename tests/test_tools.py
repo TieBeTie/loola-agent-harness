@@ -2,7 +2,7 @@
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tools import grep
+from loola.tools import grep
 
 
 def test_grep_accepts_a_file_path(tmp_path):

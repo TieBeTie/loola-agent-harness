@@ -4,10 +4,11 @@ import json, os, sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import config
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from loola import config
+from loola.harness import Harness
+from loola.tools import REGISTRY
 from fake_llm import FakeLLM, tool_call
-from harness import Harness
-from tools import REGISTRY
 
 
 def make(fake, tmp_path, *, mode="dynamic", compaction=True, window=16000, keep=4000):
