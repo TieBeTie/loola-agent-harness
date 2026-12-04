@@ -10,7 +10,7 @@ Prefix-cache rules this harness keeps (model card, «Префикс запрос
 
     python harness.py --config configs/improved.json
 """
-import argparse, difflib, json, os, re, time
+import argparse, difflib, json, os, re, subprocess, time
 
 import config
 import llm
@@ -168,15 +168,13 @@ class Harness:
         if self.dynamic and name == "use_tool":
             inner, inner_args = arguments.get("name", ""), arguments.get("arguments", {})
             return self._run_registry(inner, inner_args), inner, inner_args if isinstance(inner_args, dict) else {}
-        if self.dynamic and name != "bash":
-            return f"Error: call catalog tools through use_tool, e.g. use_tool(name='{name}', arguments={{...}}).", name, arguments
         return self._run_registry(name, arguments), name, arguments
 
     # --- loop --------------------------------------------------------------------------
     def run(self, task: str, check: str | None = None) -> dict:
         self.metrics = RunMetrics(task=task, model=self.llm["model"], tools_chars=len(json.dumps(self.tools)))
         messages = [{"role": "system", "content": self.system}, {"role": "user", "content": task}]
-        last_prompt, last_len = None, 0
+        last_prompt, last_len, continues = None, 0, 0
         try:
             for turn in range(1, self.cfg["agent"]["max_turns"] + 1):
                 limit = self.ctx["window_tokens"] * self.ctx["compact_at"]
@@ -198,6 +196,14 @@ class Harness:
                 if content:
                     print(f"\n🤖 {content}")
                 if not tool_calls:
+                    continues_left = self.cfg.get("run", {}).get("continue_until_check", 0) - continues
+                    if check and continues_left > 0 and subprocess.run(check, shell=True, capture_output=True).returncode != 0:
+                        # binary feedback only: the check's output is not shown to the model
+                        continues += 1
+                        self.metrics.on_harness_catch("continue_until_check")
+                        messages += [{"role": "assistant", "content": content or "(no text)"},
+                                     {"role": "user", "content": "[harness] The task is not solved yet: the check fails. Continue working."}]
+                        continue
                     print("✅ Agent finished")
                     break
                 messages.append({"role": "assistant", "content": content or None, "tool_calls": tool_calls})
@@ -207,7 +213,7 @@ class Harness:
                     if len(result) > MAX_OUTPUT_CHARS:
                         self.metrics.on_harness_catch("clipped_output")
                         result = clip(result)
-                    self.metrics.on_tool(executed, args, result, dynamic=self.dynamic and name == "use_tool")
+                    self.metrics.on_tool(executed, args, result, dynamic=self.dynamic and executed != "bash" and name not in ("tool_search", "load_skill"))
                     print(f"🔧 {executed}({json.dumps(args, ensure_ascii=False)[:200]}) → {result[:200]}")
                     messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result})
             else:
@@ -229,6 +235,5 @@ if __name__ == "__main__":
     if not task.strip():
         parser.error("no task: pass it as an argument or set run.task in the config")
     if run.get("setup"):
-        import subprocess
         subprocess.run(run["setup"], shell=True, check=True)
     Harness(cfg).run(task, args.check or run.get("check"))

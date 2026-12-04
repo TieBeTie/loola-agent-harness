@@ -21,6 +21,7 @@ def main() -> None:
     p.add_argument("configs", nargs="+")
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--out", default="logs/matrix.json")
+    p.add_argument("--timeout", type=int, default=None, help="seconds per run")
     args = p.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     results = {}
@@ -29,7 +30,10 @@ def main() -> None:
         for i in range(args.repeats):
             before = set(glob.glob(os.path.join(root, "logs", "run-*.json")))
             with open(os.path.join(root, "logs", f"{name}-{i}.out"), "w", encoding="utf-8") as out:
-                subprocess.run([sys.executable, "-u", "-X", "utf8", "harness.py", "--config", cfg], cwd=root, stdout=out, stderr=subprocess.STDOUT)
+              try:
+                subprocess.run([sys.executable, "-u", "-X", "utf8", "harness.py", "--config", cfg], cwd=root, stdout=out, stderr=subprocess.STDOUT, timeout=args.timeout)
+              except subprocess.TimeoutExpired:
+                print(f"{name} #{i}: timed out after {args.timeout}s", flush=True)
             time.sleep(1)  # run logs are named by the second
             new = sorted(set(glob.glob(os.path.join(root, "logs", "run-*.json"))) - before)
             if new:

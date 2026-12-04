@@ -1,0 +1,108 @@
+{
+  "baseline-long": {
+    "runs": [
+      {
+        "success": 0,
+        "turns": 13,
+        "tool_errors": 3,
+        "self_fixed": 0.3333,
+        "harness_caught": {},
+        "wasted_turns": 1,
+        "prompt_tok": 94558,
+        "new_tok": 15966,
+        "out_tok": 2093,
+        "cached_tok": 78592,
+        "hit_rate": 0.8312,
+        "ttft_mean_s": 1.643,
+        "tools_chars": 3265,
+        "tools_tok_est": 816,
+        "loads": 0,
+        "missed_loads": 0,
+        "unused_loads": 0,
+        "peak_ctx": 15352,
+        "compactions": 0,
+        "recompute_tok": 0,
+        "recall": 0.0,
+        "wall_time_s": 59.73
+      }
+    ],
+    "aggregate": {
+      "runs": 1,
+      "success_rate": 0.0,
+      "pass_k": 0.0,
+      "cost_per_success": null
+    },
+    "mean": {
+      "success": 0.0,
+      "turns": 13.0,
+      "tool_errors": 3.0,
+      "wasted_turns": 1.0,
+      "prompt_tok": 94558.0,
+      "new_tok": 15966.0,
+      "out_tok": 2093.0,
+      "hit_rate": 0.831,
+      "ttft_mean_s": 1.643,
+      "tools_tok_est": 816.0,
+      "loads": 0.0,
+      "missed_loads": 0.0,
+      "peak_ctx": 15352.0,
+      "compactions": 0.0,
+      "recompute_tok": 0.0,
+      "recall": 0.0,
+      "wall_time_s": 59.73
+    }
+  },
+  "improved-long": {
+    "runs": [
+      {
+        "success": 0,
+        "turns": 12,
+        "tool_errors": 26,
+        "self_fixed": 0.0385,
+        "harness_caught": {},
+        "wasted_turns": 1,
+        "prompt_tok": 44022,
+        "new_tok": 6646,
+        "out_tok": 1571,
+        "cached_tok": 37376,
+        "hit_rate": 0.849,
+        "ttft_mean_s": 3.273,
+        "tools_chars": 1087,
+        "tools_tok_est": 271,
+        "loads": 0,
+        "missed_loads": 24,
+        "unused_loads": 0,
+        "peak_ctx": 5620,
+        "compactions": 0,
+        "recompute_tok": 0,
+        "recall": 0.0,
+        "wall_time_s": 59.45
+      }
+    ],
+    "aggregate": {
+      "runs": 1,
+      "success_rate": 0.0,
+      "pass_k": 0.0,
+      "cost_per_success": null
+    },
+    "mean": {
+      "success": 0.0,
+      "turns": 12.0,
+      "tool_errors": 26.0,
+      "wasted_turns": 1.0,
+      "prompt_tok": 44022.0,
+      "new_tok": 6646.0,
+      "out_tok": 1571.0,
+      "hit_rate": 0.849,
+      "ttft_mean_s": 3.273,
+      "tools_tok_est": 271.0,
+      "loads": 0.0,
+      "missed_loads": 24.0,
+      "peak_ctx": 5620.0,
+      "compactions": 0.0,
+      "recompute_tok": 0.0,
+      "recall": 0.0,
+      "wall_time_s": 59.45
+    }
+  }
+}

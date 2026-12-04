@@ -169,3 +169,25 @@ def test_loaded_skills_survive_compaction(fakes, tmp_path):
     h.run("t")
     assert h.metrics.compactions >= 1
     assert "FAILS for the right reason" in fake.requests[-1]["messages"][2]["content"]  # skill body restated
+
+
+def test_direct_call_of_catalog_tool_is_executed(fakes, tmp_path):
+    (tmp_path / "a.txt").write_text("hi\n")
+    fake = fakes([{"tool_calls": [tool_call("read_file", {"path": str(tmp_path / "a.txt")})]}, {"content": "done"}])
+    h = make(fake, tmp_path)
+    h.run("t")
+    assert "1\thi" in fake.requests[1]["messages"][-1]["content"]
+    assert h.metrics.summary(None)["missed_loads"] == 1        # still counted as a missed load
+
+
+def test_continue_until_check(fakes, tmp_path):
+    flag = tmp_path / "ok"
+    fake = fakes([{"content": "I think I am done"},
+                  {"tool_calls": [tool_call("bash", {"command": f"touch '{flag.as_posix()}'"})]},
+                  {"content": "done"}])
+    h = make(fake, tmp_path)
+    h.cfg["run"] = {"continue_until_check": 3}
+    check = f'python -c "import os,sys; sys.exit(0 if os.path.exists(r\'{flag}\') else 1)"'
+    s = h.run("t", check)
+    assert s["success"] == 1 and len(fake.requests) == 3
+    assert "not solved yet" in fake.requests[1]["messages"][-1]["content"]
