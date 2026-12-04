@@ -75,7 +75,8 @@ def list_dir(path: str = ".", depth: int = 2) -> str:
 
 def grep(pattern: str, path: str = ".", glob: str = "") -> str:
     regex, hits = re.compile(pattern), []
-    for root, dirs, files in os.walk(path):
+    walk = [(os.path.dirname(path), [], [os.path.basename(path)])] if os.path.isfile(path) else os.walk(path)
+    for root, dirs, files in walk:
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__")]
         for name in files:
             if glob and not re.fullmatch(glob.replace(".", r"\.").replace("*", ".*"), name):
